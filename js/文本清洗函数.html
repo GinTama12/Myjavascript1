@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>文本清洗函数</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+    }
+
+    form {
+      margin-bottom: 20px;
+    }
+
+    p {
+      margin-bottom: 10px;
+    }
+
+    textarea {
+      width: 500px;
+      height: 300pxpx;
+      margin-bottom: 10px;
+      padding: 5px 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      box-sizing: border-box;
+    }
+
+    input {
+      padding: 5px 10px;
+    }
+
+    p {
+      margin-bottom: 10px;
+    }
+
+    p {
+      margin-bottom: 10px;
+    }
+
+    submit {
+      margin-bottom: 10px;
+      background-color: #007bff;
+      color: #fff;
+      border: none;
+      padding: 5px 10px;
+    }
+
+    #cleanForm submit {
+      background-color: #0056b3;
+    }
+
+    input[type="submit"] {
+      margin-bottom: 10px;
+    }
+
+    #cleanForm input[type="submit"] {
+      background-color: #0056b3;
+      color: #fff;
+      border: none;
+      padding: 5px 10px;
+      cursor: pointer;
+      border-radius: 5px;
+      transition: background-color 0.3s ease;
+    }
+
+    #cleanForm input[type="submit"]:hover {
+      background-color: rgb(195, 195, 195);
+    }
+  </style>
+</head>
+
+<body>
+  <h1>文本清洗函数</h1>
+  <p>这是一个文本清洗函数，用于清洗文本中的空格、换行符、首尾空格等。</p>
+  文本表单
+  <form id="cleanForm">
+    <label for="inputText">输入文本：</label>
+    <textarea id="inputText" name="inputText" rows="10" cols="50"></textarea>
+    <br>
+    <input type="submit" value="清洗">
+  </form>
+  输出文本
+
+  <form id="" action="">
+    <label for="outputText">清洗后的文本：</label>
+    <textarea id="outputText" name="outputText" rows="10" cols="50"></textarea>
+  </form>
+
+
+
+  <script>
+    function cleanText(text) {
+      return text.split(/\s+/g).join(' ');//去掉所有空格，用一个空格替换
+      return text.split(/\r?\n/).filter(line => line.length > 0);//过滤掉空行，去掉所有换行符，用一个空格替换
+      return text.trim();//去掉首尾空格
+      return text.map(line => line.trim());//去掉每行首尾多余空格
+
+    }
+    //提交表单时，调用清洗函数并显示结果
+    document.getElementById('cleanForm').addEventListener('submit', function (e) {//提交表单时，调用清洗函数并显示结果
+      e.preventDefault();
+      const inputText = document.getElementById('inputText').value;//获取输入文本框中的文本
+      const cleanedText = cleanText(inputText);//调用清洗函数，获取清洗后的文本
+      document.getElementById('outputText').textContent = cleanedText;//将清洗后的文本显示在输出文本框中
+    });
+
+  </script>
+
+</body>
+
+</html>

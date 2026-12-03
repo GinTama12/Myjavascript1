@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initia1l-scale=1.0">
+  <title>操作表单元素</title>
+</head>
+
+<body>
+  <h4>nihao</h4>
+  <div class="slider">
+    <div class="slider-wrapper">
+      <img src="../img/随机轮播图/slider01">
+    </div>
+  </div>
+
+  <!-- 文本框 -->
+   
+  <input type="text" id="username" value="请输入用户名">
+  <!-- 密码框 -->
+  <input type="password" id="password">
+  <!-- 复选框 -->
+  <input type="checkbox" name="" id="agree">
+  <label for="agree">同意协议</label>
+  <button>提交</button>
+  <!-- <input type="text" id="username" value="请输入用户名">
+  <input type="password" id="password"> -->
+  <script>
+
+    //获取元素
+    const agree = document.getElementById('agree');
+    // agree.checked = true;
+    agree.checked = true;
+    const submit = document.querySelector('button');
+    submit.disabled = true;
+
+    //文本框
+    const username = document.getElementById('username');
+    username.value = '张三';
+    //密码框
+    const password = document.getElementById('password');
+    password.value = '123456';
+    password.type = 'text';
+  </script>
+
+</body>
+
+</html>
