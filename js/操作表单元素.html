@@ -3,46 +3,68 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initia1l-scale=1.0">
-  <title>操作表单元素</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>
+    .form-container {
+      width: 300px;
+      margin: 0 auto;
+      border: 1px solid #ccc;
+      padding: 10px;
+      border-radius: 5px;
+    }
+
+    .form-container form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .form-container form label {
+      display: block;
+    }
+
+    .form-container form input {
+      width: 100%;
+      padding: 5px;
+    }
+
+    .form-container form button {
+      width: 100%;
+      padding: 5px;
+    }
+  </style>
 </head>
 
 <body>
-  <h4>nihao</h4>
-  <div class="slider">
-    <div class="slider-wrapper">
-      <img src="../img/随机轮播图/slider01">
-    </div>
+  <div class="form-container">
+    <form action="">
+      <label for="">用户名：</label>
+      <input type="text" name="username" id="username" value="请输入用户名">
+      <label for="">密码：</label>
+      <input type="password" name="password" id="password" value="请输入密码">
+      <label for="">同意协议：</label>
+      <input type="checkbox" name="agree" id="agree">
+      <button type="submit">提交</button>
+
+    </form>
+
   </div>
-
-  <!-- 文本框 -->
-   
-  <input type="text" id="username" value="请输入用户名">
-  <!-- 密码框 -->
-  <input type="password" id="password">
-  <!-- 复选框 -->
-  <input type="checkbox" name="" id="agree">
-  <label for="agree">同意协议</label>
-  <button>提交</button>
-  <!-- <input type="text" id="username" value="请输入用户名">
-  <input type="password" id="password"> -->
   <script>
-
-    //获取元素
-    const agree = document.getElementById('agree');
-    // agree.checked = true;
-    agree.checked = true;
-    const submit = document.querySelector('button');
-    submit.disabled = true;
-
-    //文本框
-    const username = document.getElementById('username');
+    const username = document.querySelector('#username');
     username.value = '张三';
-    //密码框
-    const password = document.getElementById('password');
+    const password = document.querySelector('#password');
     password.value = '123456';
     password.type = 'text';
+    const agree = document.querySelector('#agree');
+    agree.checked = true;
+    const submit = document.querySelector('button');
+    //不让提交
+    submit.disabled = true;
+
+
   </script>
+
 
 </body>
 

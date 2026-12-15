@@ -11,5 +11,5 @@ var d = 4;
 console.log(`${c * d}是${typeof (c * d)}类型`); //隐式转换为数字
 //显示转换
 let num = '123';
-let num1 = Number(num);
-document.write(`${num1}是${typeof (num1)}类型`);
+let num1 = String(num);
+document.write(`${num1}是${typeof (num1)}类型`);  

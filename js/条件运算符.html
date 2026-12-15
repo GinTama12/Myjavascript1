@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>条件预算符</title>
+</head>
+
+<body>
+  <h1>条件预算符</h1>
+  <p id="greet" onclick="greet()">条件预算符是根据条件判断是否执行代码的运算符。</p>
+
+
+  <script>
+    //写一个`switch` ，根据`day` （1–7）输出“周一”到“周日”，其他值输出“无效”。
+    function dayOfWeek(day) {
+      switch (day) {
+        case 1: document.getElementById('greet').textContent = '周一';
+          break;
+        case 2: document.getElementById('greet').textContent = '周二';
+          break;
+        case 3: document.getElementById('greet').textContent = '周三';
+          break;
+        case 4: document.getElementById('greet').textContent = '周四';
+          break;
+        case 5: document.getElementById('greet').textContent = '周五';
+          break;
+        case 6: document.getElementById('greet').textContent = '周六';
+          break;
+        case 7: document.getElementById('greet').textContent = '周日';
+          break;
+        default: document.getElementById('greet').textContent = '无效';
+          break;
+      }
+    }
+
+    dayOfWeek(5);
+  </script>
+
+</body>
+
+</html>

@@ -38,4 +38,4 @@ document.write(`num2的值是：${num2 + 1}<br>`);
 document.write(`num1的数据类型是：${typeof num1}<br>`);
 document.write(`num2的数据类型是：${typeof num2}<br>`);
 document.write(`message的数据类型是：${typeof message}<br>`);
-document.write(`arr的数据类型是：${typeof arr}<br>`);
+document.write(`arr的数据类型是：${Array.isArray(arr)}<br>`);

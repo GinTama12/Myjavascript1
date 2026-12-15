@@ -1,15 +1,32 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <script src="../js/variable.js"></script>
+    <title>变量与输入输出</title>
 </head>
+
 <body>
- <form action="" method="post">
-    姓名：<input type="text" name="username" id="username"><br>
- </form>
- <button type="submit">提交</button>
+    <h1>变量与输入输出</h1>
+    <script>
+        //变量的使用
+        let a = '10';//let变量不能重复声明，但是可以重新赋值
+        var b = '20';//var变量可以重复声明，可以重新赋值
+        const c = '30';//const变量不能重复声明，否则会报错，不能重新赋值
+        //输出变量的值
+        document.write(a);
+        document.write(b);
+        document.write(c);
+        //换行
+        document.write("<br>");
+        //变量输入
+        let d = prompt('请输入一个数');//prompt永远只返回字符串，如果想返回数字，需要使用Number()函数
+        document.write(`你输入的数是${d}，类型是${typeof d}`);
+        document.querySelector('h1').textContent = `你输入的数是${d}，类型是${typeof d}`;
+
+    </script>
+
 </body>
+
 </html>

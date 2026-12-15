@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的收藏夹 · 科技 / 新闻 / 编程 / AI</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0a0e14;
+    --panel: #121a26;
+    --panel-hover: #16202e;
+    --line: #1e2a3a;
+    --text: #e6edf6;
+    --muted: #8296ad;
+    --accent: #4f8cff;
+  }
+
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(79, 140, 255, .16), transparent 60%),
+      radial-gradient(800px 500px at 90% 0%, rgba(180, 79, 255, .12), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    padding-bottom: 60px;
+  }
+
+  /* 顶部：标题 + 搜索 */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    padding: 34px 24px 18px;
+    background: linear-gradient(180deg, rgba(10, 14, 20, .96) 70%, rgba(10, 14, 20, .75));
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .head-inner { max-width: 1240px; margin: 0 auto; }
+
+  .title-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+
+  h1 {
+    font-size: 28px;
+    letter-spacing: 1px;
+    background: linear-gradient(90deg, #7fb0ff, #c78bff 55%, #ff9ecb);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .sub { color: var(--muted); font-size: 13px; padding-bottom: 3px; }
+
+  .search-box { position: relative; }
+
+  .search-box svg {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 17px;
+    height: 17px;
+    stroke: var(--muted);
+    fill: none;
+    stroke-width: 2;
+    pointer-events: none;
+  }
+
+  #search {
+    width: 100%;
+    padding: 13px 88px 13px 44px;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    outline: none;
+    transition: border-color .18s, box-shadow .18s;
+    font-family: inherit;
+  }
+
+  #search::placeholder { color: #5b6c81; }
+
+  #search:focus {
+    border-color: #3562a8;
+    box-shadow: 0 0 0 3px rgba(79, 140, 255, .14);
+  }
+
+  .kbd {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 11px;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 3px 7px;
+    background: #0d141d;
+  }
+
+  /* 分类筛选 */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .chip {
+    font-size: 13px;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 6px 13px;
+    cursor: pointer;
+    transition: all .16s;
+    font-family: inherit;
+  }
+
+  .chip:hover { color: var(--text); border-color: #33465f; }
+
+  .chip.active {
+    color: #fff;
+    border-color: transparent;
+    background: linear-gradient(135deg, #3d78e8, #7a4de0);
+    box-shadow: 0 4px 14px rgba(79, 140, 255, .28);
+  }
+
+  .chip .num { opacity: .7; margin-left: 4px; font-size: 12px; }
+
+  /* 主体 */
+  main { max-width: 1240px; margin: 0 auto; padding: 26px 24px 0; }
+
+  .stats { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+  .stats b { color: #9cc0ff; font-weight: 600; }
+
+  section.cat { margin-bottom: 34px; }
+
+  .cat-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+
+  .cat-title .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    box-shadow: 0 0 10px currentColor;
+    background: currentColor;
+  }
+
+  .cat-title .cnt {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 1px 8px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 12px;
+  }
+
+  /* 卡片 */
+  a.card {
+    position: relative;
+    display: flex;
+    gap: 11px;
+    align-items: flex-start;
+    padding: 13px 14px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    text-decoration: none;
+    color: inherit;
+    overflow: hidden;
+    transition: transform .16s, border-color .16s, background .16s;
+  }
+
+  a.card::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3px;
+    background: var(--c, var(--accent));
+    opacity: 0;
+    transition: opacity .16s;
+  }
+
+  a.card:hover {
+    transform: translateY(-2px);
+    background: var(--panel-hover);
+    border-color: #33465f;
+  }
+
+  a.card:hover::after { opacity: 1; }
+
+  .badge {
+    flex: 0 0 34px;
+    height: 34px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--c, var(--accent));
+    background: color-mix(in srgb, var(--c, var(--accent)) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--c, var(--accent)) 28%, transparent);
+  }
+
+  .info { min-width: 0; }
+
+  .name {
+    font-size: 14px;
+    font-weight: 550;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 3px;
+  }
+
+  .desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .empty {
+    padding: 60px 0;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  footer {
+    max-width: 1240px;
+    margin: 40px auto 0;
+    padding: 0 24px;
+    color: #56677c;
+    font-size: 12px;
+    line-height: 1.8;
+  }
+
+  footer code {
+    color: #8fb4ee;
+    background: #101926;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 1px 6px;
+    font-family: Consolas, monospace;
+  }
+
+  @media (max-width: 640px) {
+    header { padding: 22px 16px 14px; }
+    main { padding: 20px 16px 0; }
+    h1 { font-size: 23px; }
+    .grid { grid-template-columns: 1fr; }
+    .kbd { display: none; }
+    #search { padding-right: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-inner">
+    <div class="title-row">
+      <h1>我的收藏夹</h1>
+      <span class="sub">科技 · 新闻 · 编程 · AI · 工具 · 设计</span>
+    </div>
+    <div class="search-box">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
+      <input id="search" type="text" autocomplete="off" placeholder="搜索名称、网址或描述…">
+      <span class="kbd">按 / 聚焦</span>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+</header>
+
+<main>
+  <div class="stats" id="stats"></div>
+  <div id="list"></div>
+</main>
+
+<footer>
+  想增删站点？打开本文件，修改下方 <code>DATA</code> 数组即可：<code>{ n: 名称, u: 网址, d: 描述 }</code>。
+</footer>
+
+<script>
+/* ============ 收藏数据：直接改这里就能增删站点 ============ */
+const CATS = [
+  { name: '科技资讯', color: '#3fd0c9' },
+  { name: '新闻时事', color: '#4f8cff' },
+  { name: '编程开发', color: '#a07bff' },
+  { name: 'AI 人工智能', color: '#ff7ab8' },
+  { name: '效率工具', color: '#4fd48a' },
+  { name: '设计素材', color: '#ffb84d' }
+];
+
+const DATA = [
+  {
+    cat: '科技资讯',
+    items: [
+      { n: '36氪', u: 'https://36kr.com', d: '创业、科技与商业资讯' },
+      { n: '虎嗅网', u: 'https://www.huxiu.com', d: '商业科技深度报道与评论' },
+      { n: 'IT之家', u: 'https://www.ithome.com', d: '数码、硬件与科技快讯' },
+      { n: '少数派', u: 'https://sspai.com', d: '效率工具与数字生活方式' },
+      { n: '品玩 PingWest', u: 'https://www.pingwest.com', d: '科技产业观察与人物报道' },
+      { n: '爱范儿', u: 'https://www.ifanr.com', d: '科技产品评测与新酷品' },
+      { n: '快科技', u: 'https://news.mydrivers.com', d: '电脑硬件与数码资讯' },
+      { n: 'InfoQ 中文', u: 'https://www.infoq.cn', d: '软件开发、架构与技术大会' },
+      { n: 'Solidot', u: 'https://www.solidot.org', d: '奇客的科技与开源资讯' },
+      { n: 'TechCrunch', u: 'https://techcrunch.com', d: '全球科技创投与创业新闻' },
+      { n: 'The Verge', u: 'https://www.theverge.com', d: '科技产品与行业趋势报道' },
+      { n: 'Ars Technica', u: 'https://arstechnica.com', d: '深度技术新闻与分析' },
+      { n: 'WIRED', u: 'https://www.wired.com', d: '科技文化与未来趋势' },
+      { n: 'Hacker News', u: 'https://news.ycombinator.com', d: '极客社区技术热点排行' },
+      { n: 'MIT 科技评论', u: 'https://www.technologyreview.com', d: '前沿科技评论与预测' },
+      { n: '钛媒体', u: 'https://www.tmtpost.com', d: '科技商业与产业观察' }
+    ]
+  },
+  {
+    cat: '新闻时事',
+    items: [
+      { n: '澎湃新闻', u: 'https://www.thepaper.cn', d: '时政、社会与深度报道' },
+      { n: '界面新闻', u: 'https://www.jiemian.com', d: '财经与商业新闻' },
+      { n: '财新网', u: 'https://www.caixin.com', d: '财经调查与深度报道' },
+      { n: '第一财经', u: 'https://www.yicai.com', d: '财经资讯与市场解读' },
+      { n: '新浪新闻', u: 'https://news.sina.com.cn', d: '综合新闻门户' },
+      { n: '腾讯新闻', u: 'https://news.qq.com', d: '综合新闻门户' },
+      { n: '网易新闻', u: 'https://news.163.com', d: '综合新闻门户' },
+      { n: '参考消息', u: 'https://www.cankaoxiaoxi.com', d: '外媒报道与环球资讯' },
+      { n: '人民网', u: 'http://www.people.com.cn', d: '官方时政新闻' },
+      { n: '新华网', u: 'http://www.xinhuanet.com', d: '官方权威新闻发布' },
+      { n: '联合早报', u: 'https://www.zaobao.com.sg', d: '新加坡中文国际新闻' },
+      { n: 'BBC 中文', u: 'https://www.bbc.com/zhongwen', d: '国际新闻中文报道' },
+      { n: '纽约时报中文网', u: 'https://cn.nytimes.com', d: '国际视角中文新闻' },
+      { n: '路透中文网', u: 'https://cn.reuters.com', d: '全球财经与突发新闻' },
+      { n: '半岛电视台中文', u: 'https://chinese.aljazeera.net', d: '中东与国际新闻' },
+      { n: 'Google 新闻', u: 'https://news.google.com', d: '聚合全球多源新闻' }
+    ]
+  },
+  {
+    cat: '编程开发',
+    items: [
+      { n: 'MDN Web Docs', u: 'https://developer.mozilla.org/zh-CN/', d: 'Web 技术最权威的文档' },
+      { n: '现代 JavaScript 教程', u: 'https://zh.javascript.info', d: '从基础到进阶的 JS 教程' },
+      { n: '阮一峰 ES6 教程', u: 'https://es6.ruanyifeng.com', d: 'ES6 新特性系统讲解' },
+      { n: '菜鸟教程', u: 'https://www.runoob.com', d: '各类语言入门速查' },
+      { n: 'W3School 中文', u: 'https://www.w3school.com.cn', d: 'HTML/CSS/JS 基础教程' },
+      { n: '廖雪峰的官方网站', u: 'https://liaoxuefeng.com', d: 'JS、Python 等系统教程' },
+      { n: '掘金', u: 'https://juejin.cn', d: '国内开发者技术社区' },
+      { n: 'SegmentFault', u: 'https://segmentfault.com', d: '技术问答与专栏' },
+      { n: 'V2EX', u: 'https://www.v2ex.com', d: '程序员创意与讨论社区' },
+      { n: 'CSDN', u: 'https://www.csdn.net', d: '中文技术博客与问答' },
+      { n: '博客园', u: 'https://www.cnblogs.com', d: '老牌开发者博客社区' },
+      { n: 'Stack Overflow', u: 'https://stackoverflow.com', d: '全球编程问答' },
+      { n: 'GitHub', u: 'https://github.com', d: '全球最大开源代码托管' },
+      { n: 'Gitee 码云', u: 'https://gitee.com', d: '国内代码托管平台' },
+      { n: 'npm', u: 'https://www.npmjs.com', d: 'JavaScript 包仓库' },
+      { n: 'Can I use', u: 'https://caniuse.com', d: '浏览器特性兼容性查询' },
+      { n: 'CodePen', u: 'https://codepen.io', d: '前端代码在线演示' },
+      { n: 'CodeSandbox', u: 'https://codesandbox.io', d: '在线前端项目开发环境' },
+      { n: 'StackBlitz', u: 'https://stackblitz.com', d: '浏览器内全栈开发环境' },
+      { n: 'LeetCode 力扣', u: 'https://leetcode.cn', d: '算法题库与面试刷题' },
+      { n: '牛客网', u: 'https://www.nowcoder.com', d: '校招笔试面试题库' },
+      { n: 'freeCodeCamp', u: 'https://www.freecodecamp.org', d: '免费编程实战课程' },
+      { n: '慕课网', u: 'https://www.imooc.com', d: 'IT 技能视频课程' },
+      { n: '极客时间', u: 'https://time.geekbang.org', d: '技术专栏与系统课程' },
+      { n: 'B 站', u: 'https://www.bilibili.com', d: '免费编程教学视频' },
+      { n: 'web.dev', u: 'https://web.dev', d: 'Google 现代 Web 开发指南' },
+      { n: 'CSS-Tricks', u: 'https://css-tricks.com', d: 'CSS 技巧与前端文章' },
+      { n: '张鑫旭博客', u: 'https://www.zhangxinxu.com', d: 'CSS 与前端深度文章' },
+      { n: 'Vue 3 文档', u: 'https://cn.vuejs.org', d: 'Vue 官方中文文档' },
+      { n: 'React 文档', u: 'https://zh-hans.react.dev', d: 'React 官方中文文档' },
+      { n: '小程序开发文档', u: 'https://developers.weixin.qq.com/miniprogram/dev/framework/', d: '微信小程序官方文档' },
+      { n: 'Node.js', u: 'https://nodejs.org/zh-cn', d: 'Node.js 官网与文档' },
+      { n: 'TypeScript 中文', u: 'https://www.tslang.cn', d: 'TypeScript 中文文档' },
+      { n: '印记中文', u: 'https://docschina.org', d: '优质前端文档中文翻译' }
+    ]
+  },
+  {
+    cat: 'AI 人工智能',
+    items: [
+      { n: 'DeepSeek', u: 'https://chat.deepseek.com', d: '深度求索对话与推理模型' },
+      { n: 'ChatGPT', u: 'https://chatgpt.com', d: 'OpenAI 对话助手' },
+      { n: 'Claude', u: 'https://claude.ai', d: 'Anthropic 对话助手' },
+      { n: 'Gemini', u: 'https://gemini.google.com', d: 'Google 多模态 AI 助手' },
+      { n: '通义千问', u: 'https://tongyi.aliyun.com', d: '阿里云大模型助手' },
+      { n: '豆包', u: 'https://www.doubao.com', d: '字节跳动 AI 助手' },
+      { n: 'Kimi', u: 'https://kimi.moonshot.cn', d: '月之暗面长文本助手' },
+      { n: '文心一言', u: 'https://yiyan.baidu.com', d: '百度大模型助手' },
+      { n: '智谱清言', u: 'https://chatglm.cn', d: '智谱 GLM 系列助手' },
+      { n: '腾讯元宝', u: 'https://yuanbao.tencent.com', d: '腾讯混元 AI 助手' },
+      { n: '秘塔 AI 搜索', u: 'https://metaso.cn', d: '无广告 AI 资料搜索' },
+      { n: 'Perplexity', u: 'https://www.perplexity.ai', d: '带来源引用的 AI 搜索' },
+      { n: 'Hugging Face', u: 'https://huggingface.co', d: '开源模型与数据集社区' },
+      { n: '魔搭 ModelScope', u: 'https://modelscope.cn', d: '阿里开源模型社区' },
+      { n: 'OpenAI 平台', u: 'https://platform.openai.com', d: 'OpenAI API 与开发文档' },
+      { n: 'Anthropic', u: 'https://www.anthropic.com', d: 'Claude 官方与研究报告' },
+      { n: 'Cursor', u: 'https://cursor.com', d: 'AI 驱动的代码编辑器' },
+      { n: 'GitHub Copilot', u: 'https://github.com/features/copilot', d: 'AI 编程补全助手' },
+      { n: 'Midjourney', u: 'https://www.midjourney.com', d: '高质量 AI 绘画生成' },
+      { n: '即梦 AI', u: 'https://jimeng.jianying.com', d: '字节 AI 图片与视频创作' },
+      { n: '可灵 AI', u: 'https://klingai.kuaishou.com', d: '快手 AI 视频生成' },
+      { n: '通义万相', u: 'https://tongyi.aliyun.com/wanxiang/', d: '阿里 AI 图像创作' },
+      { n: 'Civitai', u: 'https://civitai.com', d: 'Stable Diffusion 模型分享' },
+      { n: 'arXiv', u: 'https://arxiv.org', d: 'AI 与计算机论文预印本' },
+      { n: 'Papers with Code', u: 'https://paperswithcode.com', d: '论文与开源代码对照' },
+      { n: '机器之心', u: 'https://www.jiqizhixin.com', d: 'AI 技术媒体与产业报道' },
+      { n: '量子位', u: 'https://www.qbitai.com', d: 'AI 前沿资讯追踪' },
+      { n: 'Ollama', u: 'https://ollama.com', d: '本地一行命令跑大模型' },
+      { n: 'LangChain', u: 'https://www.langchain.com', d: '大模型应用开发框架' }
+    ]
+  },
+  {
+    cat: '效率工具',
+    items: [
+      { n: '飞书', u: 'https://www.feishu.cn', d: '文档、表格与协作办公' },
+      { n: 'Notion', u: 'https://www.notion.so', d: '笔记、知识库与项目管理' },
+      { n: '语雀', u: 'https://www.yuque.com', d: '中文知识库与文档协作' },
+      { n: '石墨文档', u: 'https://shimo.im', d: '在线协作文档与表格' },
+      { n: 'ProcessOn', u: 'https://www.processon.com', d: '在线流程图与思维导图' },
+      { n: 'Excalidraw', u: 'https://excalidraw.com', d: '手绘风格白板绘图' },
+      { n: 'draw.io', u: 'https://app.diagrams.net', d: '免费流程图与架构图' },
+      { n: 'TinyPNG', u: 'https://tinypng.com', d: '图片在线压缩' },
+      { n: 'Squoosh', u: 'https://squoosh.app', d: 'Google 图片压缩转换' },
+      { n: 'Convertio', u: 'https://convertio.co/zh/', d: '各类文件格式转换' },
+      { n: '草料二维码', u: 'https://cli.im', d: '二维码生成与美化' },
+      { n: 'JSON 在线解析', u: 'https://www.json.cn', d: 'JSON 格式化与校验' },
+      { n: 'Regex101', u: 'https://regex101.com', d: '正则表达式在线测试' },
+      { n: 'Carbon', u: 'https://carbon.now.sh', d: '代码片段生成精美图片' },
+      { n: 'Apifox', u: 'https://apifox.com', d: 'API 调试与文档管理' },
+      { n: 'Postman', u: 'https://www.postman.com', d: '接口调试与自动化测试' },
+      { n: 'Wayback Machine', u: 'https://web.archive.org', d: '网页历史快照存档' },
+      { n: 'Smallpdf', u: 'https://smallpdf.com/cn', d: 'PDF 转换与编辑工具' }
+    ]
+  },
+  {
+    cat: '设计素材',
+    items: [
+      { n: 'Iconfont', u: 'https://www.iconfont.cn', d: '阿里矢量图标库' },
+      { n: 'Google Fonts', u: 'https://fonts.google.com', d: '免费开源字体' },
+      { n: 'Unsplash', u: 'https://unsplash.com', d: '高质量免费摄影图' },
+      { n: 'Pexels', u: 'https://www.pexels.com/zh-cn/', d: '免费图片与视频素材' },
+      { n: 'remove.bg', u: 'https://www.remove.bg/zh', d: '一键去除图片背景' },
+      { n: '站酷 ZCOOL', u: 'https://www.zcool.com.cn', d: '国内设计师作品社区' },
+      { n: '花瓣网', u: 'https://huaban.com', d: '设计灵感与图片采集' },
+      { n: 'Dribbble', u: 'https://dribbble.com', d: '全球 UI 与视觉设计灵感' },
+      { n: 'Behance', u: 'https://www.behance.net', d: 'Adobe 创意作品集平台' },
+      { n: 'Coolors', u: 'https://coolors.co', d: '配色方案快速生成' },
+      { n: 'UI 中国', u: 'https://www.ui.cn', d: 'UI 设计作品与教程' }
+    ]
+  }
+];
+
+/* ============ 渲染逻辑 ============ */
+const colorMap = {};
+CATS.forEach(c => colorMap[c.name] = c.color);
+
+const listEl = document.getElementById('list');
+const chipsEl = document.getElementById('chips');
+const statsEl = document.getElementById('stats');
+const searchEl = document.getElementById('search');
+
+const total = DATA.reduce((sum, g) => sum + g.items.length, 0);
+let currentCat = '全部';
+
+function badgeText(name) {
+  const ch = name.trim().charAt(0);
+  return /[a-zA-Z]/.test(ch) ? ch.toUpperCase() : ch;
+}
+
+/* 渲染分类筛选按钮 */
+function renderChips() {
+  const all = document.createElement('button');
+  all.className = 'chip active';
+  all.innerHTML = '全部 <span class="num">' + total + '</span>';
+  all.dataset.cat = '全部';
+  chipsEl.appendChild(all);
+
+  DATA.forEach(g => {
+    const b = document.createElement('button');
+    b.className = 'chip';
+    b.dataset.cat = g.cat;
+    b.innerHTML = g.cat + ' <span class="num">' + g.items.length + '</span>';
+    chipsEl.appendChild(b);
+  });
+}
+
+/* 渲染卡片列表 */
+function render() {
+  const kw = searchEl.value.trim().toLowerCase();
+  listEl.innerHTML = '';
+  let shown = 0;
+
+  DATA.forEach(g => {
+    if (currentCat !== '全部' && currentCat !== g.cat) return;
+
+    const matched = g.items.filter(it => {
+      if (!kw) return true;
+      return (it.n + ' ' + it.u + ' ' + it.d).toLowerCase().includes(kw);
+    });
+    if (!matched.length) return;
+
+    const color = colorMap[g.cat];
+    const sec = document.createElement('section');
+    sec.className = 'cat';
+    sec.innerHTML =
+      '<div class="cat-title" style="color:' + color + '">' +
+        '<span class="dot"></span>' + g.cat +
+        '<span class="cnt" style="color:#8296ad">' + matched.length + '</span>' +
+      '</div>' +
+      '<div class="grid"></div>';
+
+    const grid = sec.querySelector('.grid');
+    matched.forEach(it => {
+      const a = document.createElement('a');
+      a.className = 'card';
+      a.href = it.u;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.style.setProperty('--c', color);
+      a.title = it.u;
+      a.innerHTML =
+        '<span class="badge">' + badgeText(it.n) + '</span>' +
+        '<span class="info">' +
+          '<span class="name">' + it.n + '</span>' +
+          '<span class="desc">' + it.d + '</span>' +
+        '</span>';
+      grid.appendChild(a);
+      shown++;
+    });
+
+    listEl.appendChild(sec);
+  });
+
+  if (!shown) {
+    listEl.innerHTML = '<div class="empty">没有找到匹配的站点，换个关键词试试～</div>';
+  }
+
+  statsEl.innerHTML = '共 <b>' + shown + '</b> 个站点' +
+    (kw ? '（关键词：' + kw + '）' : '') +
+    ' · ' + (currentCat === '全部' ? DATA.length + ' 个分类' : currentCat);
+}
+
+/* 分类切换 */
+chipsEl.addEventListener('click', e => {
+  const btn = e.target.closest('.chip');
+  if (!btn) return;
+  currentCat = btn.dataset.cat;
+  chipsEl.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+});
+
+/* 搜索 */
+searchEl.addEventListener('input', render);
+
+/* 快捷键：/ 聚焦搜索，Esc 清空 */
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && document.activeElement !== searchEl) {
+    e.preventDefault();
+    searchEl.focus();
+  }
+  if (e.key === 'Escape') {
+    searchEl.value = '';
+    searchEl.blur();
+    render();
+  }
+});
+
+renderChips();
+render();
+</script>
+</body>
+</html>

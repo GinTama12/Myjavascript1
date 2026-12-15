@@ -1,157 +1,530 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>轮播图点击切换</title>
+  <title>精选内容轮播图</title>
   <style>
+    /* 基础样式 */
     * {
       box-sizing: border-box;
     }
 
+    body {
+      display: grid;
+      min-height: 100vh;
+      margin: 0;
+      padding: 32px 18px;
+      place-items: center;
+      font-family: "Microsoft YaHei", system-ui, sans-serif;
+      color: #fff;
+      background:
+        radial-gradient(circle at 15% 15%, #5d44a5 0, transparent 32%),
+        radial-gradient(circle at 85% 85%, #0b7285 0, transparent 30%),
+        #121420;
+    }
+
+    /* 轮播图主体 */
     .slider {
-      width: 560px;
-      height: 400px;
+      position: relative;
+      width: min(920px, 100%);
       overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 24px;
+      background: #1b1d2b;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
     }
 
     .slider-wrapper {
-      width: 100%;
-      height: 320px;
+      position: relative;
+      height: clamp(260px, 52vw, 500px);
+      background: #0b0c13;
+    }
+
+    /* 图片底部渐变，让文字区域过渡更自然 */
+    .slider-wrapper::after {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      content: "";
+      background: linear-gradient(180deg, transparent 48%, rgba(10, 11, 20, 0.72));
     }
 
     .slider-wrapper img {
+      display: block;
       width: 100%;
       height: 100%;
-      display: block;
+      object-fit: cover;
+      transition: opacity 0.35s ease, transform 0.65s ease;
     }
 
+    /* 切换图片时的淡入缩放效果 */
+    .slider-wrapper img.is-changing {
+      opacity: 0.35;
+      transform: scale(1.035);
+    }
+
+    /* 轮播图底部信息区 */
     .slider-footer {
-      height: 80px;
-      background-color: rgb(100, 67, 68);
-      padding: 12px 12px 0 12px;
       position: relative;
+      min-height: 118px;
+      padding: 22px 118px 20px 28px;
+      background: #644344;
+      transition: background-color 0.4s ease;
     }
 
-    .slider-footer .toggle {
-      position: absolute;
-      right: 0;
-      top: 12px;
-      display: flex;
+    .eyebrow {
+      margin: 0 0 7px;
+      color: rgba(255, 255, 255, 0.68);
+      font-size: 12px;
+      letter-spacing: 0.14em;
     }
 
-    .slider-footer .toggle button {
-      margin-right: 12px;
-      width: 28px;
-      height: 28px;
-      appearance: none;
-      border: none;
-      background: rgba(255, 255, 255, 0.1);
-      color: #fff;
-      border-radius: 4px;
-      cursor: pointer;
+    .slider-footer h1 {
+      margin: 0 0 17px;
+      font-size: clamp(18px, 2.6vw, 25px);
+      font-weight: 650;
+      line-height: 1.35;
     }
 
-    .slider-footer .toggle button:hover {
-      background: rgba(255, 255, 255, 0.2);
-    }
-
-    .slider-footer p {
-      margin: 0;
-      color: #fff;
-      font-size: 18px;
-      margin-bottom: 10px;
-    }
-
+    /* 小圆点指示器 */
     .slider-indicator {
+      display: flex;
+      gap: 8px;
+      align-items: center;
       margin: 0;
       padding: 0;
       list-style: none;
-      display: flex;
-      align-items: center;
     }
 
-    .slider-indicator li {
+    .slider-indicator button {
       width: 8px;
       height: 8px;
-      margin: 4px;
-      border-radius: 50%;
+      padding: 0;
+      border: 0;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.42);
+      cursor: pointer;
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+
+    .slider-indicator button:hover,
+    .slider-indicator button:focus-visible {
+      outline: 2px solid rgba(255, 255, 255, 0.7);
+      outline-offset: 3px;
       background: #fff;
-      opacity: 0.4;
+    }
+
+    .slider-indicator button.active {
+      width: 28px;
+      background: #fff;
+    }
+
+    /* 上一张、下一张按钮 */
+    .toggle {
+      position: absolute;
+      top: 29px;
+      right: 24px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .toggle button {
+      width: 42px;
+      height: 42px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.13);
+      color: #fff;
+      font-size: 25px;
+      line-height: 1;
+      cursor: pointer;
+      transition: transform 0.2s, background-color 0.2s;
+    }
+
+    .toggle button:hover {
+      background: rgba(255, 255, 255, 0.28);
+      transform: translateY(-2px);
+    }
+
+    .toggle button:focus-visible {
+      outline: 3px solid #fff;
+      outline-offset: 3px;
+    }
+
+    /* 页面右上角的登录入口 */
+    .login-trigger {
+      position: fixed;
+      top: 24px;
+      right: 28px;
+      z-index: 2;
+      min-width: 94px;
+      padding: 11px 18px;
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      border-radius: 999px;
+      background: rgba(18, 20, 32, 0.5);
+      backdrop-filter: blur(12px);
+      color: #fff;
+      font: inherit;
+      cursor: pointer;
+      transition: transform 0.2s, background-color 0.2s;
+    }
+
+    .login-trigger:hover {
+      background: rgba(255, 255, 255, 0.15);
+      transform: translateY(-2px);
+    }
+
+    /* 登录弹窗 */
+    .login-dialog {
+      width: min(400px, calc(100% - 32px));
+      padding: 0;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 22px;
+      background: #fff;
+      color: #202235;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.48);
+    }
+
+    .login-dialog::backdrop {
+      background: rgba(5, 6, 15, 0.7);
+      backdrop-filter: blur(6px);
+    }
+
+    .login-form {
+      position: relative;
+      padding: 34px;
+    }
+
+    .login-form h2 {
+      margin: 0 0 8px;
+      color: #202235;
+      font-size: 26px;
+    }
+
+    .login-form > p {
+      margin: 0 0 25px;
+      color: #74778d;
+      font-size: 14px;
+    }
+
+    .close-login {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-radius: 50%;
+      background: #f0f1f6;
+      color: #555a70;
+      font-size: 22px;
       cursor: pointer;
     }
 
+    .field {
+      display: grid;
+      gap: 8px;
+      margin: 16px 0;
+      color: #3d4054;
+      font-size: 14px;
+      font-weight: 600;
+    }
 
-    .slider-indicator li.active {
-      width: 12px;
-      height: 12px;
-      opacity: 1;
-      background: red;
+    .field input {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1px solid #dfe1ea;
+      border-radius: 10px;
+      outline: none;
+      color: #202235;
+      font: inherit;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .field input:focus {
+      border-color: #7657e8;
+      box-shadow: 0 0 0 4px rgba(118, 87, 232, 0.13);
+    }
+
+    .login-submit {
+      width: 100%;
+      margin-top: 10px;
+      padding: 13px;
+      border: 0;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #7657e8, #4c80ee);
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 9px 20px rgba(91, 92, 221, 0.28);
+    }
+
+    .login-message {
+      min-height: 19px;
+      margin: 13px 0 0;
+      color: #d74762;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .login-message.success {
+      color: #14815b;
+    }
+
+    /* 小屏幕适配 */
+    @media (max-width: 520px) {
+      .login-trigger {
+        top: 16px;
+        right: 16px;
+      }
+
+      .slider {
+        border-radius: 18px;
+      }
+
+      .slider-footer {
+        min-height: 142px;
+        padding: 19px 22px;
+      }
+
+      .toggle {
+        top: auto;
+        right: 20px;
+        bottom: 18px;
+      }
+
+      .login-form {
+        padding: 30px 24px;
+      }
+    }
+
+    /* 减少动画偏好时，不强制播放明显动画 */
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
-
 <body>
-  <div class="slider">
+  <button class="login-trigger" type="button">登录</button>
+
+  <main class="slider" aria-label="精选内容轮播图">
     <div class="slider-wrapper">
       <img src="../img/随机轮播图/slider01.jpg" alt="" />
     </div>
-    <div class="slider-footer">
-      <p>对人类来说会不会太超前了？</p>
-      <ul class="slider-indicator">
-        <li></li>
-        <li></li>
-        <li></li>
-        <li></li>
-        <li></li>
-        <li></li>
-        <li></li>
-        <li></li>
-      </ul>
+
+    <section class="slider-footer">
+      <p class="eyebrow">FEATURED · <span class="current">01</span> / 08</p>
+      <h1>对人类来说会不会太超前了？</h1>
+      <div class="slider-indicator" aria-label="选择幻灯片"></div>
+
       <div class="toggle">
-        <button class="prev">&lt;</button>
-        <button class="next">&gt;</button>
+        <button class="prev" type="button" aria-label="上一张">‹</button>
+        <button class="next" type="button" aria-label="下一张">›</button>
       </div>
-    </div>
-  </div>
+    </section>
+  </main>
+
+  <dialog class="login-dialog" aria-labelledby="login-title">
+    <form class="login-form" novalidate>
+      <button class="close-login" type="button" aria-label="关闭登录窗口">×</button>
+      <h2 id="login-title">欢迎回来</h2>
+      <p>登录后即可保存你的精彩内容。</p>
+
+      <label class="field">
+        账号
+        <input class="account" type="text" placeholder="邮箱或用户名" autocomplete="username" />
+      </label>
+
+      <label class="field">
+        密码
+        <input class="password" type="password" placeholder="至少 6 位密码" autocomplete="current-password" />
+      </label>
+
+      <button class="login-submit" type="submit">立即登录</button>
+      <p class="login-message" aria-live="polite"></p>
+    </form>
+  </dialog>
+
   <script>
-    // 1. 初始数据
+    // 每一页轮播图需要显示的图片、标题和底部配色
     const sliderData = [
-      { url: '../img/随机轮播图/slider01.jpg', title: '对人类来说会不会太超前了？', color: 'rgb(100, 67, 68)' },//图片地址
-      { url: '../img/随机轮播图/slider02.jpg', title: '开启剑与雪的黑暗传说！', color: 'rgb(43, 35, 26)' },//图片地址
-      { url: '../img/随机轮播图/slider03.jpg', title: '真正的jo厨出现了！', color: 'rgb(36, 31, 33)' },//图片地址
-      { url: '../img/随机轮播图/slider04.jpg', title: '李玉刚：让世界通过B站看到东方大国文化', color: 'rgb(139, 98, 66)' },
-      { url: '../img/随机轮播图/slider05.jpg', title: '快来分享你的寒假日常吧~', color: 'rgb(67, 90, 92)' },
-      { url: '../img/随机轮播图/slider06.jpg', title: '哔哩哔哩小年YEAH', color: 'rgb(166, 131, 143)' },
-      { url: '../img/随机轮播图/slider07.jpg', title: '一站式解决你的电脑配置问题！！！', color: 'rgb(53, 29, 25)' },
-      { url: '../img/随机轮播图/slider08.jpg', title: '谁不想和小猫咪贴贴呢！', color: 'rgb(99, 72, 114)' },
+      {
+        url: '../img/随机轮播图/slider01.jpg',
+        title: '对人类来说会不会太超前了？',
+        color: 'rgb(100, 67, 68)'
+      },
+      {
+        url: '../img/随机轮播图/slider02.jpg',
+        title: '开启剑与雪的黑暗传说！',
+        color: 'rgb(43, 35, 26)'
+      },
+      {
+        url: '../img/随机轮播图/slider03.jpg',
+        title: '真正的 JO 厨出现了！',
+        color: 'rgb(36, 31, 33)'
+      },
+      {
+        url: '../img/随机轮播图/slider04.jpg',
+        title: '让世界通过影像看到东方文化',
+        color: 'rgb(139, 98, 66)'
+      },
+      {
+        url: '../img/随机轮播图/slider05.jpg',
+        title: '快来分享你的寒假日常吧～',
+        color: 'rgb(67, 90, 92)'
+      },
+      {
+        url: '../img/随机轮播图/slider06.jpg',
+        title: '哔哩哔哩小年 YEAH',
+        color: 'rgb(166, 131, 143)'
+      },
+      {
+        url: '../img/随机轮播图/slider07.jpg',
+        title: '一站式解决你的电脑配置问题！',
+        color: 'rgb(53, 29, 25)'
+      },
+      {
+        url: '../img/随机轮播图/slider08.jpg',
+        title: '谁不想和小猫咪贴贴呢！',
+        color: 'rgb(99, 72, 114)'
+      }
     ]
 
-    // function getRandom(n, m) {
-    //   return Math.floor(Math.random() * (m - n + 1)) + n
-    // }
-    //
-    // const index = getRandom(0, 7)
-    //2.生成随机数
-    const random = Math.floor(Math.random() * sliderData.length)
-    const data = sliderData[random]
-    //3.获取元素
-    const img = document.querySelector('.slider-wrapper img');//图片
-    const footer = document.querySelector('.slider-footer');//底部
-    const footerText = document.querySelector('.slider-footer p');//底部文字
-    const indicatorLis = document.querySelectorAll('.slider-indicator li');//指示器
+    // 获取轮播图相关元素
+    const slider = document.querySelector('.slider')
+    const image = document.querySelector('.slider-wrapper img')
+    const footer = document.querySelector('.slider-footer')
+    const title = document.querySelector('.slider-footer h1')
+    const current = document.querySelector('.current')
+    const indicator = document.querySelector('.slider-indicator')
 
-    //4.修改元素属性
-    img.src = data.url;//图片地址
-    footer.style.backgroundColor = data['color'];//底部背景颜色
-    footerText.innerHTML = data['title'];//底部文字
-    indicatorLis[random].classList.add('active');//指示器选中
+    // 页面初次打开时，随机显示其中一张图片
+    let index = Math.floor(Math.random() * sliderData.length)
+    let timer
 
+    // 根据数据自动生成指示器，避免手写八个按钮
+    indicator.innerHTML = sliderData
+      .map((_, i) => '<button type="button" aria-label="第 ' + (i + 1) + ' 张"></button>')
+      .join('')
 
+    const dots = [...indicator.querySelectorAll('button')]
 
+    // 切换到指定下标的轮播图，并更新页面内容
+    function showSlide(nextIndex) {
+      // 利用取余实现：最后一张之后回到第一张，第一张之前回到最后一张
+      index = (nextIndex + sliderData.length) % sliderData.length
+      const data = sliderData[index]
+
+      image.classList.add('is-changing')
+
+      window.setTimeout(() => {
+        image.src = data.url
+        image.alt = data.title
+        title.textContent = data.title
+        current.textContent = String(index + 1).padStart(2, '0')
+        footer.style.backgroundColor = data.color
+
+        // 当前图片对应的指示器添加 active 样式
+        dots.forEach((dot, dotIndex) => {
+          const isActive = dotIndex === index
+          dot.classList.toggle('active', isActive)
+          dot.setAttribute('aria-current', isActive ? 'true' : 'false')
+        })
+
+        image.classList.remove('is-changing')
+      }, 160)
+    }
+
+    // 开启自动轮播；每次开启前先清除旧定时器，防止重复执行
+    function startAutoPlay() {
+      clearInterval(timer)
+      timer = setInterval(() => {
+        showSlide(index + 1)
+      }, 4500)
+    }
+
+    // 左右按钮切换
+    document.querySelector('.prev').addEventListener('click', () => {
+      showSlide(index - 1)
+      startAutoPlay()
+    })
+
+    document.querySelector('.next').addEventListener('click', () => {
+      showSlide(index + 1)
+      startAutoPlay()
+    })
+
+    // 点击小圆点，直接跳转至对应图片
+    dots.forEach((dot, dotIndex) => {
+      dot.addEventListener('click', () => {
+        showSlide(dotIndex)
+        startAutoPlay()
+      })
+    })
+
+    // 鼠标放到轮播图上暂停，移开后继续自动播放
+    slider.addEventListener('mouseenter', () => clearInterval(timer))
+    slider.addEventListener('mouseleave', startAutoPlay)
+
+    // 支持键盘左右方向键切换
+    document.addEventListener('keydown', event => {
+      if (event.key === 'ArrowLeft') {
+        showSlide(index - 1)
+      }
+
+      if (event.key === 'ArrowRight') {
+        showSlide(index + 1)
+      }
+    })
+
+    // 初始化页面并启动自动播放
+    showSlide(index)
+    startAutoPlay()
+
+    // 登录弹窗相关元素
+    const loginDialog = document.querySelector('.login-dialog')
+    const loginTrigger = document.querySelector('.login-trigger')
+    const loginForm = document.querySelector('.login-form')
+    const loginMessage = document.querySelector('.login-message')
+
+    // 点击右上角登录按钮，打开弹窗并让账号输入框自动获取焦点
+    loginTrigger.addEventListener('click', () => {
+      loginMessage.textContent = ''
+      loginDialog.showModal()
+      loginDialog.querySelector('.account').focus()
+    })
+
+    // 点击关闭按钮，关闭登录弹窗
+    document.querySelector('.close-login').addEventListener('click', () => {
+      loginDialog.close()
+    })
+
+    // 这里只做前端演示校验，真实项目需要将账号密码提交给后端验证
+    loginForm.addEventListener('submit', event => {
+      event.preventDefault()
+
+      const account = loginForm.querySelector('.account').value.trim()
+      const password = loginForm.querySelector('.password').value
+
+      if (!account || password.length < 6) {
+        loginMessage.className = 'login-message'
+        loginMessage.textContent = '请输入账号，并填写至少 6 位密码。'
+        return
+      }
+
+      loginMessage.className = 'login-message success'
+      loginMessage.textContent = '登录成功，欢迎回来！'
+      loginTrigger.textContent = account
+
+      // 显示成功提示后自动关闭弹窗
+      setTimeout(() => loginDialog.close(), 850)
+    })
   </script>
 </body>
-
 </html>

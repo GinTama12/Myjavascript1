@@ -12,13 +12,13 @@ if (multiLineEl) {
     multiLineEl.textContent = multiLineText;
 }
 // 定义一个包含表达式的模板字符串
-const name="甄辉";
-const age=36;
+const name = "甄辉";
+const age = 36;
 const expressionEmbedding = `我的名字是${name}，今年${age}岁。`;
 document.getElementById("expressionEmbedding").textContent = expressionEmbedding;
 // 定义一个包含函数调用的模板字符串
 const price = 100.3;
-const vat=0.2;
+const vat = 0.2;
 const TotalPrice = `总价是：${(price * (1 + vat)).toFixed(2)}元。`;
 document.getElementById("functionCall").textContent = TotalPrice;
 // 把模板字符串当作html片段插入到页面中
@@ -27,7 +27,7 @@ let tags = ["RUNOOB", "GOOGLE", "TAOBAO"];
 
 let html = `<h2>${header}</h2><ul>`;
 for (const x of tags) {
-  html += `<li>${x}</li>`;
+    html += `<li>${x}</li>`;
 }
 
 html += `</ul>`;
@@ -61,14 +61,15 @@ function checkAge() {
 }
 //条件运算符示例
 function greet() {
-    const currentHour = new Date().getHours();
+    const currentHour = new Date().getHours();//获取当前小时
     if (currentHour < 10) {
         document.getElementById("greet").textContent = "早上好";
-    } else if(currentHour>=10&&currentHour<18){
+    } else if (currentHour >= 10 && currentHour < 18) {
         document.getElementById("greet").textContent = "今天好";
-    }else{
+    } else {
         document.getElementById("greet").textContent = "晚上好";
-    }}
+    }
+}
 //抽奖功能
 function drawLottery() {
     const prizes = ["一等奖", "二等奖", "三等奖", "谢谢参与", "再来一次"];
@@ -78,20 +79,21 @@ function drawLottery() {
     document.getElementById("lotteryResult").textContent = result;
 }
 //根据当前时间获取不同的问候语
-function greet(){
+function greet() {
+    let x = "";
     const currentHour = new Date().getHours();
-    switch(currentHour){
-        case 20:x="8点了";
-        break;
-        case 21:x="9点了";
-        break;
+    switch (currentHour) {
+        case 20: x = "8点了";
+            break;
+        case 21: x = "9点了";
+            break;
 
-        case 22:x="10点了";
-        break;
+        case 22: x = "10点了";
+            break;
 
-        case 23:x="11点了";
-        break;
-        default:x="现在不是晚上8点到11点";
+        case 23: x = "11点了";
+            break;
+        default: x = "现在不是晚上8点到11点";
     }
     document.getElementById("greet").textContent = x;
 }

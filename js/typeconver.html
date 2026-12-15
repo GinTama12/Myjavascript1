@@ -4,14 +4,46 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document</title>
-  <script src="../js/typeconver.js"></script>
+  <title>类型转换</title>
 </head>
 
 <body>
-  <h1>
+  <h1>类型转换</h1>
+  <script>
+    //数据类型
+    let a = 0.1;
+    let b = 0.2;
+    let c;
+    //类型转换
+    //显示转换
+    c = String(a + b);
+    document.querySelector('h1').textContent = `${c}是${typeof c}类型`
+    let d = '3.14dpx';
+    d = parseInt(d);
+    document.querySelector('h1').textContent = `${d}是${typeof d}类型`
+    let e = '3.14px';
+    e = parseFloat(e);
+    document.querySelector('h1').textContent = `${e}是${typeof e}类型`;
+    //隐式转换
+    let f = '3.14';
+    let g = 10;
+    if (f > 10) {
+      document.querySelector('h1').textContent = `${f}大于${g},是${typeof f}类型,是${typeof g}`;
+    } else {
+      document.querySelector('h1').textContent = `${f}不大于${g},是${typeof f}类型,是${typeof g}`;
+    }
 
-  </h1>
+
+
+
+
+
+
+
+
+
+  </script>
+
 
 </body>
 

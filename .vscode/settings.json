@@ -21,6 +21,6 @@
     "*.css": "css",
     "*.js": "javascript"
   },
-  "liveServer.settings.port": 5503,
+  "liveServer.settings.port": 5549,
   "editor.formatOnSave": true
 }
